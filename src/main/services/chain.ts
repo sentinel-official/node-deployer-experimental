@@ -25,18 +25,18 @@ export const DEFAULT_GAS_PRICE_UDVPN = '0.1';
  * which silently breaks balance and node-status queries.
  */
 export const DEFAULT_RPC_POOL: readonly string[] = [
-  'https://rpc-sentinel.busurnode.com',
-  'https://rpc.trinitystake.io',
-  'https://sentinel-rpc.publicnode.com',
-  'https://sentinel-rpc.polkachu.com',
-  'https://rpc.mathnodes.com',
-  'https://rpc.dvpn.roomit.xyz',
-  'https://rpc.sentinel.suchnode.net',
-  'https://rpc.sentinel.chaintools.tech',
-  'https://rpc.sentinel.validatus.com',
-  'https://rpc.sentinel.quokkastake.io',
-  'https://rpc.sentineldao.com',
-  'https://rpc-sentinel.chainvibes.com',
+  'https://rpc-sentinel.busurnode.com:443',
+  'https://rpc.trinitystake.io:443',
+  'https://sentinel-rpc.publicnode.com:443',
+  'https://sentinel-rpc.polkachu.com:443',
+  'https://rpc.mathnodes.com:443',
+  'https://rpc.dvpn.roomit.xyz:443',
+  'https://rpc.sentinel.suchnode.net:443',
+  'https://rpc.sentinel.chaintools.tech:443',
+  'https://rpc.sentinel.validatus.com:443',
+  'https://rpc.sentinel.quokkastake.io:443',
+  'https://rpc.sentineldao.com:443',
+  'https://rpc-sentinel.chainvibes.com:443',
 ];
 
 export const udvpnToDvpn = (u: string | number | bigint): number => {

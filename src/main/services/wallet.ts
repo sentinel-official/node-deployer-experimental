@@ -52,7 +52,11 @@ function mnemonicPath(): string {
   return path.join(app.getPath('userData'), MNEMONIC_FILE);
 }
 
+// In dev mode on Linux, safeStorage is unavailable — fall back to plain text file.
+const USE_PLAIN_TEXT = !app.isPackaged && process.platform === 'linux';
+
 async function requireEncryption(): Promise<void> {
+  if (USE_PLAIN_TEXT) return;
   if (!safeStorage.isEncryptionAvailable()) {
     throw new Error(
       'This computer cannot safely save your wallet recovery phrase. ' +
@@ -64,13 +68,20 @@ async function requireEncryption(): Promise<void> {
 
 async function saveMnemonic(mnemonic: string): Promise<void> {
   await requireEncryption();
-  const enc = safeStorage.encryptString(mnemonic);
   await fs.mkdir(path.dirname(mnemonicPath()), { recursive: true });
-  await fs.writeFile(mnemonicPath(), enc);
+  if (USE_PLAIN_TEXT) {
+    await fs.writeFile(mnemonicPath(), mnemonic, 'utf8');
+  } else {
+    const enc = safeStorage.encryptString(mnemonic);
+    await fs.writeFile(mnemonicPath(), enc);
+  }
 }
 
 async function loadMnemonic(): Promise<string> {
   await requireEncryption();
+  if (USE_PLAIN_TEXT) {
+    return fs.readFile(mnemonicPath(), 'utf8');
+  }
   const buf = await fs.readFile(mnemonicPath());
   return safeStorage.decryptString(buf);
 }
