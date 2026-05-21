@@ -1,4 +1,4 @@
-import { app, BrowserWindow, crashReporter, nativeImage, session, shell } from 'electron';
+import { app, BrowserWindow, crashReporter, nativeImage, safeStorage, session, shell } from 'electron';
 import path from 'node:path';
 import { registerIpcHandlers } from './ipc';
 import { attachGlobalHandlers, log, logDir } from './services/logger';
@@ -203,6 +203,11 @@ function installContentSecurityPolicy(): void {
     headers['Content-Security-Policy'] = [policy];
     callback({ responseHeaders: headers });
   });
+}
+
+// Allow wallet setup without a system keyring in dev/test environments
+if (!app.isPackaged && process.platform === 'linux') {
+  safeStorage.setUsePlainTextEncryption(true);
 }
 
 app.whenReady().then(async () => {

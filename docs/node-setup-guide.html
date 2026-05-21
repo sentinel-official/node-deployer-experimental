@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentinel Node Manager — Setup Guide v0.1.2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:      #000610;
+      --bg2:     #000A1E;
+      --card:    #080e20;
+      --border:  #142540;
+      --accent:  #0194FC;
+      --cyan:    #81C3FF;
+      --text:    #EFF4FF;
+      --text2:   #8ab0cc;
+      --muted:   #3e5568;
+      --green:   #22c55e;
+      --red:     #ef4444;
+      --amber:   #f59e0b;
+      --topbar-h: 60px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--topbar-h);
+      background: rgba(0, 6, 16, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 12px;
+      z-index: 100;
+    }
+
+    .topbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .topbar-logo-mark {
+      width: 30px;
+      height: 30px;
+      background: var(--accent);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .topbar-logo-mark svg {
+      width: 18px;
+      height: 18px;
+      fill: #fff;
+    }
+
+    .topbar-brand {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .topbar-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+    }
+
+    .topbar-title {
+      font-size: 13px;
+      color: var(--text2);
+      font-weight: 500;
+    }
+
+    .topbar-badge {
+      margin-left: auto;
+      background: rgba(1, 148, 252, 0.12);
+      border: 1px solid rgba(1, 148, 252, 0.3);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 20px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Layout ── */
+    .layout {
+      display: flex;
+      padding-top: var(--topbar-h);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      position: sticky;
+      top: var(--topbar-h);
+      height: calc(100vh - var(--topbar-h));
+      overflow-y: auto;
+      padding: 32px 0 32px 24px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--muted) transparent;
+    }
+
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-track { background: transparent; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 4px; }
+
+    .toc-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toc-list a {
+      display: block;
+      font-size: 13px;
+      color: var(--text2);
+      text-decoration: none;
+      padding: 5px 10px 5px 10px;
+      border-left: 2px solid transparent;
+      border-radius: 0 5px 5px 0;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+      line-height: 1.4;
+    }
+
+    .toc-list a:hover {
+      color: var(--cyan);
+      background: rgba(129, 195, 255, 0.04);
+    }
+
+    .toc-list a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: rgba(1, 148, 252, 0.07);
+      font-weight: 500;
+    }
+
+    .toc-list .toc-sub a {
+      font-size: 12px;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .toc-list .toc-sub a:hover { color: var(--text2); }
+    .toc-list .toc-sub a.active { color: var(--accent); }
+
+    /* ── Main content ── */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 40px 40px 80px 40px;
+      border-left: 1px solid var(--border);
+    }
+
+    /* ── Hero ── */
+    .hero {
+      margin-bottom: 48px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .hero-eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .hero h1 {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 span { color: var(--accent); }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--text2);
+      max-width: 600px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .hero-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text2);
+    }
+
+    .hero-meta-item .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* ── Section headings ── */
+    .section {
+      margin-bottom: 48px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: rgba(1, 148, 252, 0.12);
+      border: 1px solid rgba(1, 148, 252, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    /* ── Requirements grid ── */
+    .req-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .req-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .req-card-icon {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .req-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .req-card-desc {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    /* ── Step cards ── */
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .step-card:hover {
+      border-color: rgba(1, 148, 252, 0.25);
+    }
+
+    .step-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .step-card:hover::before { opacity: 1; }
+
+    .step-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .step-number {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1;
+      color: rgba(1, 148, 252, 0.15);
+      letter-spacing: -0.04em;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      width: 58px;
+      text-align: right;
+    }
+
+    .step-header-text { flex: 1; }
+
+    .step-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+
+    .step-body { padding-left: 76px; }
+
+    .step-body ol, .step-body ul {
+      padding-left: 18px;
+      color: var(--text2);
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .step-body ol li, .step-body ul li {
+      line-height: 1.6;
+    }
+
+    .step-body p {
+      font-size: 14px;
+      color: var(--text2);
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .step-body strong { color: var(--text); font-weight: 600; }
+
+    /* ── Screenshot placeholder ── */
+    .screenshot {
+      background: rgba(8, 14, 32, 0.8);
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin: 18px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      position: relative;
+    }
+
+    .screenshot-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .screenshot-body {}
+
+    .screenshot-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .screenshot-desc {
+      font-size: 13px;
+      color: var(--text2);
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    .screenshot-tag {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: rgba(62, 85, 104, 0.3);
+      border: 1px solid var(--muted);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ── Callout boxes ── */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      font-size: 13px;
+      line-height: 1.6;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    .callout-body strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .callout-note {
+      background: rgba(1, 148, 252, 0.07);
+      border: 1px solid rgba(1, 148, 252, 0.2);
+      color: var(--cyan);
+    }
+
+    .callout-note strong { color: var(--accent); }
+
+    .callout-warn {
+      background: rgba(245, 158, 11, 0.07);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      color: #fbbf24;
+    }
+
+    .callout-warn strong { color: var(--amber); }
+
+    .callout-critical {
+      background: rgba(239, 68, 68, 0.07);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+
+    .callout-critical strong { color: var(--red); }
+
+    /* ── Code blocks ── */
+    .code-block {
+      position: relative;
+      background: #020813;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 12px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--cyan);
+      overflow-x: auto;
+    }
+
+    .code-block code { white-space: pre; }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .copy-btn:hover {
+      background: rgba(1, 148, 252, 0.12);
+      color: var(--accent);
+      border-color: rgba(1, 148, 252, 0.3);
+    }
+
+    .copy-btn.copied {
+      color: var(--green);
+      border-color: rgba(34, 197, 94, 0.3);
+      background: rgba(34, 197, 94, 0.06);
+    }
+
+    /* ── Accordion ── */
+    .accordion { display: flex; flex-direction: column; gap: 8px; }
+
+    .accordion-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 16px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      transition: background 0.15s;
+    }
+
+    .accordion-header:hover { background: rgba(255, 255, 255, 0.03); }
+
+    .accordion-status {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .accordion-chevron {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+
+    .accordion-item.open .accordion-chevron { transform: rotate(180deg); }
+
+    .accordion-body {
+      display: none;
+      padding: 0 20px 18px;
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.7;
+      border-top: 1px solid var(--border);
+    }
+
+    .accordion-item.open .accordion-body { display: block; }
+
+    .accordion-body p { margin-top: 14px; }
+    .accordion-body strong { color: var(--text); font-weight: 600; }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 60px;
+      padding: 28px 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-left {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .footer-left strong { color: var(--text2); font-weight: 500; }
+
+    .footer-right {
+      display: flex;
+      gap: 16px;
+    }
+
+    .footer-link {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .footer-link:hover { color: var(--accent); }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { border-left: none; padding: 28px 20px 60px; }
+      .hero h1 { font-size: 26px; }
+      .step-body { padding-left: 0; }
+      .step-header { flex-direction: column; gap: 8px; }
+      .step-number { font-size: 28px; width: auto; text-align: left; }
+    }
+
+    @media (max-width: 480px) {
+      .topbar-title { display: none; }
+      .topbar-divider { display: none; }
+      .req-grid { grid-template-columns: 1fr 1fr; }
+      .hero h1 { font-size: 22px; }
+    }
+
+    /* ── Utility ── */
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body>
+
+<!-- ── Topbar ── -->
+<header class="topbar">
+  <div class="topbar-logo">
+    <div class="topbar-logo-mark">
+      <svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 1.5L16 5.25V12.75L9 16.5L2 12.75V5.25L9 1.5ZM9 3.3L3.5 6.4V11.6L9 14.7L14.5 11.6V6.4L9 3.3Z"/>
+      </svg>
+    </div>
+    <span class="topbar-brand">Sentinel</span>
+  </div>
+  <div class="topbar-divider"></div>
+  <span class="topbar-title">Node Manager — Setup Guide</span>
+  <span class="topbar-badge">v0.1.2</span>
+</header>
+
+<!-- ── Layout ── -->
+<div class="layout">
+
+  <!-- ── Sidebar / TOC ── -->
+  <nav class="sidebar" aria-label="Table of contents">
+    <div class="toc-label">On this page</div>
+    <ul class="toc-list" id="toc">
+      <li><a href="#requirements" data-section="requirements">Requirements</a></li>
+      <li><a href="#step-1" data-section="step-1">1. Download installer</a></li>
+      <li><a href="#step-2" data-section="step-2">2. Install Docker Desktop</a></li>
+      <li><a href="#step-3" data-section="step-3">3. Open Node Manager</a></li>
+      <li><a href="#step-4" data-section="step-4">4. Set up your wallet</a></li>
+      <li><a href="#step-5" data-section="step-5">5. Fund your wallet</a></li>
+      <li><a href="#step-6" data-section="step-6">6. Forward UDP 7777</a></li>
+      <li><a href="#step-7" data-section="step-7">7. Deploy your node</a></li>
+      <li><a href="#step-8" data-section="step-8">8. Keep it running</a></li>
+      <li><a href="#troubleshooting" data-section="troubleshooting">Troubleshooting</a></li>
+    </ul>
+  </nav>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- ── Hero ── -->
+    <div class="hero" id="top">
+      <div class="hero-eyebrow">
+        <div class="hero-eyebrow-dot"></div>
+        Node Manager v0.1.2 — Windows Setup
+      </div>
+      <h1>Run a <span>Sentinel dVPN</span> node.<br/>Earn $P2P tokens.</h1>
+      <p class="hero-sub">
+        This guide walks you through installing the Node Manager, connecting Docker, setting up your wallet, forwarding a port, and getting your node live on the Sentinel Network. No terminal required.
+      </p>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><div class="dot"></div> Windows 10 / 11 only</div>
+        <div class="hero-meta-item"><div class="dot"></div> ~20 minutes to complete</div>
+        <div class="hero-meta-item"><div class="dot"></div> Requires DVPN ($P2P) tokens</div>
+      </div>
+    </div>
+
+    <!-- ── Requirements ── -->
+    <section class="section" id="requirements">
+      <h2 class="section-title">
+        <div class="section-title-icon">🖥</div>
+        Requirements
+      </h2>
+      <div class="req-grid">
+        <div class="req-card">
+          <div class="req-card-icon">🪟</div>
+          <div class="req-card-title">Windows 10 or 11</div>
+          <div class="req-card-desc">64-bit only. Both Home and Pro editions are supported.</div>
+        </div>
+        <div class="req-card">
+          <div class="req-card-icon">🐳</div>
+          <div class="req-card-title">Docker Desktop</div>
+          <div class="req-card-desc">Free. Must be running every time you deploy or run a node.</div>
+        </div>
+        <div class="req-card">
+          <div class="req-card-icon">🌐</div>
+          <div class="req-card-title">Router access</div>
+          <div class="req-card-desc">You need to log in and forward UDP port 7777.</div>
+        </div>
+        <div class="req-card">
+          <div class="req-card-icon">🪙</div>
+          <div class="req-card-title">DVPN ($P2P) tokens</div>
+          <div class="req-card-desc">Needed to register your node on-chain. Around 0.01 DVPN covers gas.</div>
+        </div>
+        <div class="req-card">
+          <div class="req-card-icon">💾</div>
+          <div class="req-card-title">2 GB free RAM</div>
+          <div class="req-card-desc">Minimum for the node and Docker to run smoothly.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Step 1 ── -->
+    <section class="section" id="step-1">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">01</div>
+          <div class="step-header-text">
+            <div class="step-title">Download the installer</div>
+            <div class="step-desc">Grab the latest Windows build from GitHub Releases.</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <ol>
+            <li>Go to the <a href="https://github.com/sentinel-official/node-deployer-experimental/releases/tag/v0.1.2" target="_blank" rel="noopener">v0.1.2 release page</a> on GitHub.</li>
+            <li>Download <strong>Sentinel-Node-Manager-Setup-0.1.2.exe</strong> from the Assets section.</li>
+            <li>Once downloaded, double-click the file and follow the installer prompts.</li>
+          </ol>
+
+          <div class="callout callout-warn">
+            <div class="callout-icon">⚠️</div>
+            <div class="callout-body">
+              <strong>SmartScreen warning</strong>
+              Windows may block the installer with a SmartScreen prompt. This happens because the app is unsigned in experimental builds. Click <strong>"More info"</strong> then <strong>"Run anyway"</strong> to proceed.
+            </div>
+          </div>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">Windows SmartScreen warning dialog — showing "More info" link and "Run anyway" button</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">Installer wizard on first screen — showing the Sentinel Node Manager setup window</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Step 2 ── -->
+    <section class="section" id="step-2">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">02</div>
+          <div class="step-header-text">
+            <div class="step-title">Install Docker Desktop</div>
+            <div class="step-desc">Docker is the engine that runs your node. It must be running before you deploy.</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <ol>
+            <li>Go to <a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener">docker.com/products/docker-desktop</a> and download the Windows installer.</li>
+            <li>Run the installer and accept the default settings.</li>
+            <li>Restart Windows when prompted.</li>
+            <li>After restart, open Docker Desktop from the Start Menu.</li>
+            <li>Wait for Docker to fully start. When the icon in your system tray turns <strong style="color: var(--green)">green</strong>, Docker is ready.</li>
+          </ol>
+
+          <div class="callout callout-critical">
+            <div class="callout-icon">🔴</div>
+            <div class="callout-body">
+              <strong>Keep Docker running</strong>
+              Docker Desktop must be open and running every time you want to deploy or run a node. If Docker is not running, the Node Manager will show an "Engine not running" error.
+            </div>
+          </div>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">Docker Desktop system tray icon showing green status — zoom in on the system tray area</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">Docker Desktop main window showing "Engine running" or green status indicator</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Step 3 ── -->
+    <section class="section" id="step-3">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">03</div>
+          <div class="step-header-text">
+            <div class="step-title">Open Sentinel Node Manager</div>
+            <div class="step-desc">Launch the app and get to the wallet setup screen.</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <ol>
+            <li>Find <strong>Sentinel Node Manager</strong> in your Start Menu or use the desktop shortcut created by the installer.</li>
+            <li>Open the app. On first launch it asks whether you want to create a new wallet or restore an existing one.</li>
+          </ol>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">Node Manager first-launch screen showing "Create new wallet" and "Restore wallet" options</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Step 4 ── -->
+    <section class="section" id="step-4">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">04</div>
+          <div class="step-header-text">
+            <div class="step-title">Set up your wallet</div>
+            <div class="step-desc">Create a fresh wallet or restore one you already have.</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p><strong>New wallet:</strong> Click "Create new wallet". The app shows you a 24-word recovery phrase.</p>
+
+          <div class="callout callout-critical">
+            <div class="callout-icon">🔴</div>
+            <div class="callout-body">
+              <strong>Back up your recovery phrase</strong>
+              Write down all 24 words in order and store them somewhere safe offline. This is the only way to recover your wallet. Never share these words with anyone.
+            </div>
+          </div>
+
+          <p><strong>Existing wallet:</strong> Click "Restore wallet" if you already have a Sentinel wallet with DVPN tokens. Enter your 24-word phrase to restore access.</p>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">24-word recovery phrase screen — blur or redact the actual words, show the layout and backup warning</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">Wallet section showing the sent1... address and zero balance after creation</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Step 5 ── -->
+    <section class="section" id="step-5">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">05</div>
+          <div class="step-header-text">
+            <div class="step-title">Fund your wallet</div>
+            <div class="step-desc">You need a small amount of DVPN to cover the on-chain registration fee.</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <ol>
+            <li>Open the Wallet section in the app. Your address starts with <code>sent1...</code>.</li>
+            <li>Copy that address.</li>
+            <li>Send DVPN tokens to it from an exchange or any wallet that supports the Sentinel chain. Around 0.01 DVPN is enough to cover gas.</li>
+            <li>The app shows your balance. Wait 1-2 minutes for it to update after the transaction confirms.</li>
+          </ol>
+
+          <div class="callout callout-note">
+            <div class="callout-icon">ℹ️</div>
+            <div class="callout-body">
+              <strong>Balance not updating?</strong>
+              The app polls on a schedule. Give it 1-2 minutes after the transaction confirms on-chain, then check again. Make sure you sent to the correct <code>sent1...</code> address.
+            </div>
+          </div>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">Wallet section showing a funded balance and the full sent1... address</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Step 6 ── -->
+    <section class="section" id="step-6">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">06</div>
+          <div class="step-header-text">
+            <div class="step-title">Forward UDP port 7777</div>
+            <div class="step-desc">Your node needs to be reachable from the internet. This requires a port forwarding rule on your router.</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>First, find your PC's local IP address:</p>
+
+          <div class="code-block">
+            <code>ipconfig</code>
+            <button class="copy-btn" onclick="copyCode(this, 'ipconfig')">Copy</button>
+          </div>
+
+          <p>Open Command Prompt (search for "cmd" in the Start Menu), run the command above, and look for <strong>IPv4 Address</strong> under your active network adapter. It will look something like <code>192.168.1.x</code>.</p>
+
+          <p>Then log in to your router and create a port forwarding rule:</p>
+
+          <ol>
+            <li>Open a browser and go to <code>192.168.1.1</code> or <code>192.168.0.1</code> (check your router's label if unsure).</li>
+            <li>Log in with your router credentials.</li>
+            <li>Find the <strong>Port Forwarding</strong> section. It may be called Virtual Server or NAT on some routers.</li>
+            <li>Create a new rule with these settings:
+              <ul style="margin-top: 8px;">
+                <li>Protocol: <strong>UDP</strong></li>
+                <li>External Port: <strong>7777</strong></li>
+                <li>Internal Port: <strong>7777</strong></li>
+                <li>Internal IP: <strong>your PC's IPv4 address</strong></li>
+              </ul>
+            </li>
+            <li>Save the rule.</li>
+          </ol>
+
+          <div class="callout callout-warn">
+            <div class="callout-icon">⚠️</div>
+            <div class="callout-body">
+              <strong>CGNAT users</strong>
+              If you are on a 4G, 5G, or some cable ISP connection, your ISP may use CGNAT (Carrier-Grade NAT). This blocks inbound port forwarding entirely. Contact your ISP to confirm. If you are behind CGNAT, you will not be able to run a publicly reachable node without a dedicated IP.
+            </div>
+          </div>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">Command Prompt showing ipconfig output — highlight the IPv4 Address line</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">Router admin panel showing a completed port forwarding rule for UDP 7777 (use a generic router UI — redact credentials)</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Step 7 ── -->
+    <section class="section" id="step-7">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">07</div>
+          <div class="step-header-text">
+            <div class="step-title">Deploy your node</div>
+            <div class="step-desc">Launch your node onto the Sentinel Network. The first deploy takes 5-15 minutes.</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <ol>
+            <li>In the Node Manager, click <strong>Deploy Local</strong>.</li>
+            <li>Set your <strong>moniker</strong> — this is the name your node shows on the network. Choose anything you like.</li>
+            <li>Set your <strong>pricing</strong>. The default values are fine to start with. You can change them later.</li>
+            <li>Click <strong>Deploy</strong>.</li>
+            <li>The app downloads and builds the node Docker image. This takes 5-15 minutes on first run. Progress is shown on screen.</li>
+            <li>Do not close the app during this process.</li>
+            <li>Once complete, your node appears in the <strong>Nodes</strong> list with status <strong style="color: var(--green)">Online</strong>.</li>
+          </ol>
+
+          <div class="callout callout-note">
+            <div class="callout-icon">ℹ️</div>
+            <div class="callout-body">
+              <strong>First deploy takes longer</strong>
+              The Docker image only needs to download once. Subsequent deploys and restarts are much faster.
+            </div>
+          </div>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">Deploy Local screen showing moniker and pricing fields before clicking Deploy</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">Deploy progress screen showing Docker image download/build in progress</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">Nodes list showing the newly deployed node with green "Online" status badge</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Step 8 ── -->
+    <section class="section" id="step-8">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">08</div>
+          <div class="step-header-text">
+            <div class="step-title">Keep it running</div>
+            <div class="step-desc">Your node earns $P2P tokens whenever someone connects through it.</div>
+          </div>
+        </div>
+        <div class="step-body">
+          <ul>
+            <li>Leave <strong>Docker Desktop</strong> running in the background at all times.</li>
+            <li>Leave the <strong>Node Manager</strong> running or minimised to the system tray.</li>
+            <li>Check the <strong>Nodes screen</strong> for session stats and earnings.</li>
+            <li>Your node shows as <strong style="color: var(--green)">Online</strong> in the network when everything is running correctly.</li>
+          </ul>
+
+          <div class="callout callout-note">
+            <div class="callout-icon">ℹ️</div>
+            <div class="callout-body">
+              <strong>Earnings</strong>
+              You earn $P2P tokens whenever a user connects through your node. The more bandwidth you provide and the longer you stay online, the more you earn.
+            </div>
+          </div>
+
+          <div class="screenshot">
+            <div class="screenshot-icon">📸</div>
+            <div class="screenshot-body">
+              <div class="screenshot-label">Screenshot needed</div>
+              <div class="screenshot-desc">Nodes screen showing session stats, connected users count, and earnings balance</div>
+            </div>
+            <div class="screenshot-tag">Capture this</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Troubleshooting ── -->
+    <section class="section" id="troubleshooting">
+      <h2 class="section-title">
+        <div class="section-title-icon">🔧</div>
+        Troubleshooting
+      </h2>
+      <div class="accordion">
+
+        <div class="accordion-item" id="ts-engine">
+          <button class="accordion-header" onclick="toggleAccordion(this)">
+            <div class="accordion-status" style="background: var(--red)"></div>
+            "Engine not running" error when deploying
+            <span class="accordion-chevron">▼</span>
+          </button>
+          <div class="accordion-body">
+            <p>Docker Desktop is not running. Open Docker Desktop from the Start Menu and wait for the icon in the system tray to turn green. Once Docker is fully started, try deploying again.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" id="ts-unreachable">
+          <button class="accordion-header" onclick="toggleAccordion(this)">
+            <div class="accordion-status" style="background: var(--amber)"></div>
+            Node shows as unreachable after deploy
+            <span class="accordion-chevron">▼</span>
+          </button>
+          <div class="accordion-body">
+            <p>UDP port 7777 is not reachable from the internet. Check your port forwarding rule in your router settings — confirm the protocol is UDP, and the internal IP matches your PC's current local IP address.</p>
+            <p>Use an online UDP port checker to verify port 7777 is open. Search for "UDP port checker" and test port 7777 against your public IP address.</p>
+            <p>If you are on a 4G, 5G, or certain ISP connections, your provider may use CGNAT. CGNAT blocks inbound port forwarding. Contact your ISP to confirm and ask about a dedicated IP if needed.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" id="ts-balance">
+          <button class="accordion-header" onclick="toggleAccordion(this)">
+            <div class="accordion-status" style="background: var(--amber)"></div>
+            Wallet balance shows 0 after sending DVPN
+            <span class="accordion-chevron">▼</span>
+          </button>
+          <div class="accordion-body">
+            <p>The app polls the chain on a schedule. Wait 1-2 minutes after your transaction confirms on-chain, then check again. If it still shows 0, double-check that you sent to the exact <code>sent1...</code> address shown in the Wallet section of the app.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" id="ts-smartscreen">
+          <button class="accordion-header" onclick="toggleAccordion(this)">
+            <div class="accordion-status" style="background: var(--amber)"></div>
+            SmartScreen blocks the installer
+            <span class="accordion-chevron">▼</span>
+          </button>
+          <div class="accordion-body">
+            <p>This is expected behaviour for unsigned experimental builds. When the SmartScreen dialog appears, click <strong>"More info"</strong> — this reveals a "Run anyway" button. Click that to proceed with the install.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" id="ts-syncing">
+          <button class="accordion-header" onclick="toggleAccordion(this)">
+            <div class="accordion-status" style="background: var(--amber)"></div>
+            Node stuck on "Syncing" after deploy
+            <span class="accordion-chevron">▼</span>
+          </button>
+          <div class="accordion-body">
+            <p>Restart Docker Desktop, then click the <strong>Restart</strong> button on your node inside the app. Wait for the status to update. If the issue persists, fully close Docker Desktop, reopen it, wait for the green icon, and restart the node again.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" id="ts-rpc">
+          <button class="accordion-header" onclick="toggleAccordion(this)">
+            <div class="accordion-status" style="background: var(--red)"></div>
+            "Deployment failed: validating rpc config" error
+            <span class="accordion-chevron">▼</span>
+          </button>
+          <div class="accordion-body">
+            <p>This is a known issue in v0.1.2. The RPC addresses stored in the app settings are missing explicit port numbers, which the node binary requires.</p>
+            <p><strong>Fix:</strong></p>
+            <ol style="margin:12px 0 0 18px; line-height:2">
+              <li>Close the Node Manager app completely.</li>
+              <li>Open File Explorer and type <code>%APPDATA%\sentinel-node-manager</code> in the address bar and press Enter.</li>
+              <li>Open <code>settings.json</code> with Notepad.</li>
+              <li>Find the <code>rpcUrls</code> section. Each URL looks like <code>"https://rpc-sentinel.busurnode.com"</code>.</li>
+              <li>Add <code>:443</code> to the end of every URL so they look like <code>"https://rpc-sentinel.busurnode.com:443"</code>.</li>
+              <li>Save the file, reopen Node Manager, and deploy again.</li>
+            </ol>
+            <div class="callout callout-warning" style="margin-top:14px">Every URL in the list must have <code>:443</code> added. Missing even one will cause the error to repeat.</div>
+          </div>
+        </div>
+
+        <div class="accordion-item" id="ts-database">
+          <button class="accordion-header" onclick="toggleAccordion(this)">
+            <div class="accordion-status" style="background: var(--amber)"></div>
+            "Unable to open database file" error during deploy
+            <span class="accordion-chevron">▼</span>
+          </button>
+          <div class="accordion-body">
+            <p>This usually appears after a previous failed deploy left stale data behind. The app cleans up the failed entry automatically. Click <strong>Deploy Local</strong> again to start a fresh deploy.</p>
+            <p>If the error repeats, close the app, open <code>%APPDATA%\sentinel-node-manager\nodes\</code> in File Explorer, and delete any folders that do not correspond to a node currently showing in the app. Reopen and deploy again.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" id="ts-false-fail">
+          <button class="accordion-header" onclick="toggleAccordion(this)">
+            <div class="accordion-status" style="background: var(--green)"></div>
+            Deploy shows an error but node is Online
+            <span class="accordion-chevron">▼</span>
+          </button>
+          <div class="accordion-body">
+            <p>The first deploy takes 5-15 minutes while Docker downloads and builds the node image. If the app shows a failure message but your node then appears as <strong>Online</strong> in the Nodes screen, the deploy succeeded. The error was from an earlier attempt in the same session. No action needed.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Footer ── -->
+    <footer class="footer">
+      <div class="footer-left">
+        <strong>Sentinel Node Manager v0.1.2</strong><br/>
+        Experimental build. Sentinel Network — open decentralized infrastructure.
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/sentinel-official/node-deployer-experimental/releases/tag/v0.1.2" class="footer-link" target="_blank" rel="noopener">GitHub Release</a>
+        <a href="https://sentinel.co" class="footer-link" target="_blank" rel="noopener">sentinel.co</a>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  // ── Accordion ──
+  function toggleAccordion(btn) {
+    const item = btn.closest('.accordion-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.accordion-item.open').forEach(el => el.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // ── Copy to clipboard ──
+  function copyCode(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    }).catch(() => {
+      btn.textContent = 'Failed';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+    });
+  }
+
+  // ── TOC scroll spy ──
+  (function () {
+    const sections = document.querySelectorAll('section[id], div[id="requirements"]');
+    const links = document.querySelectorAll('#toc a');
+
+    const sectionIds = Array.from(links).map(a => a.getAttribute('href').replace('#', ''));
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          links.forEach(l => l.classList.remove('active'));
+          const active = document.querySelector(`#toc a[href="#${entry.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, {
+      rootMargin: `-${getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')} 0px -60% 0px`,
+      threshold: 0
+    });
+
+    sectionIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  })();
+</script>
+
+</body>
+</html>
